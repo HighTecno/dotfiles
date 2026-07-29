@@ -30,9 +30,9 @@ read_only_style = "fg:#505868"
 format = "[$path]($style)[$read_only]($read_only_style) "
 
 [character]
-success_symbol = "[λ](fg:#a8b2be)"
-error_symbol  = "[λ](fg:#505868)"
-vimcmd_symbol = "[λ](fg:#6d7a8a) "   # dim shift when in vi-normal
+success_symbol = "[➜](fg:#a8b2be)"
+error_symbol  = "[➜](fg:#505868)"
+vimcmd_symbol = "[➜](fg:#6d7a8a) "   # dim shift when in vi-normal
 
 # ── Git ───────────────────────────────────────────────────────────────────────
 
