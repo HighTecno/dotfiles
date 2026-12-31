@@ -28,7 +28,8 @@ zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 
 # aliases
-[[ -f ~/.zsh_aliases ]] && source ~/.zsh_aliases
+[[ -f ~/.zsh_aliasee ]] && source ~/.zsh_aliases
+
 
 # plugins
 [[ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
@@ -42,7 +43,6 @@ zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
   source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
 
 ZSH_HIGHLIGHT_STYLES[default]='none'
-ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=red,bold'
 ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=cyan,bold'
 ZSH_HIGHLIGHT_STYLES[command]='fg=green,bold'
 ZSH_HIGHLIGHT_STYLES[builtin]='fg=green,bold'
@@ -111,6 +111,12 @@ alias kindly='sudo'
 alias fucking='sudo'
 alias pleasework='sudo'
 alias sudo='sudo '
+alias mixmode='pw-metadata -n settings 0 clock.force-quantum 2048'
+alias recmode='pw-metadata -n settings 0 clock.force-quantum 128'
 
 fastfetch
-alias rack='~/Applications/Rack2Free/Rack'
+alias rack='~/.local/bin/rack'
+alias no-suspend='systemctl --user stop no-lid-suspend 2>/dev/null; systemd-run --user --unit=no-lid-suspend systemd-inhibit --what=handle-lid-switch --who=no-suspend --why="keep sessions running until reboot" --mode=block sleep infinity'
+export PATH="$HOME/.cargo/bin:$PATH"
+
+eval $(thefuck --alias)
