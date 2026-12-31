@@ -96,8 +96,8 @@ vim.lsp.config('lua_ls', {
 vim.lsp.config('ts_ls', {
   cmd = { 'typescript-language-server', '--stdio' },
   filetypes = {
-    'javascript', 'javascriptreact', 'javascript.jsx',
-    'typescript', 'typescriptreact', 'typescript.tsx',
+    'javascript', 'javascriptreact',
+    'typescript', 'typescriptreact',
   },
   root_markers = { 'tsconfig.json', 'jsconfig.json', 'package.json', '.git' },
   capabilities = capabilities,
@@ -210,7 +210,7 @@ vim.lsp.config('tailwindcss', {
 
 vim.lsp.config('marksman', {
   cmd = { 'marksman', 'server' },
-  filetypes = { 'markdown', 'markdown.mdx' },
+  filetypes = { 'markdown' },
   root_markers = { '.marksman.toml', '.git' },
   capabilities = capabilities,
 })
@@ -221,6 +221,22 @@ vim.lsp.enable({
   'clangd', 'bashls', 'jsonls', 'html', 'cssls',
   'tailwindcss', 'marksman',
 })
+
+-- ─── Breadcrumbs (nvim-navic) ──────────────────────────────────────────────────
+-- Attach to any client that reports symbol support, feeding the winbar set up
+-- in plugins/ui.lua.
+local navic_ok, navic = pcall(require, 'nvim-navic')
+if navic_ok then
+  vim.api.nvim_create_autocmd('LspAttach', {
+    group = vim.api.nvim_create_augroup('navic_attach', { clear = true }),
+    callback = function(args)
+      local client = vim.lsp.get_client_by_id(args.data.client_id)
+      if client and client:supports_method('textDocument/documentSymbol') then
+        navic.attach(client, args.buf)
+      end
+    end,
+  })
+end
 
 -- ─── Conform (formatting) ─────────────────────────────────────────────────────
 local conform_ok, conform = pcall(require, 'conform')

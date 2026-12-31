@@ -51,8 +51,8 @@ setup('nvim-treesitter.configs', function(ts)
       },
       swap = {
         enable = true,
-        swap_next     = { ['<leader>a'] = '@parameter.inner' },
-        swap_previous = { ['<leader>A'] = '@parameter.inner' },
+        swap_next     = { ['<leader>cs'] = '@parameter.inner' },
+        swap_previous = { ['<leader>cS'] = '@parameter.inner' },
       },
     },
   })

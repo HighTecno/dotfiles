@@ -55,7 +55,7 @@ map('n', ']d', function() vim.diagnostic.jump({ count = 1 }) end, { desc = 'Next
 map('n', '[d', function() vim.diagnostic.jump({ count = -1 }) end, { desc = 'Prev diagnostic' })
 map('n', ']e', function() vim.diagnostic.jump({ count = 1, severity = vim.diagnostic.severity.ERROR }) end, { desc = 'Next error' })
 map('n', '[e', function() vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.ERROR }) end, { desc = 'Prev error' })
-map('n', '<leader>e', vim.diagnostic.open_float, { desc = 'Show diagnostic' })
+map('n', '<leader>xd', vim.diagnostic.open_float, { desc = 'Show diagnostic (float)' })
 
 -- File ops
 map('n', '<leader>w', '<cmd>w<CR>', { desc = 'Save' })

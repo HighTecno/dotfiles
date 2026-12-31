@@ -31,6 +31,9 @@ vim.api.nvim_create_autocmd('PackChanged', {
   end,
 })
 
+-- claudecode.nvim needs the `claude` CLI on PATH; nvim-dap adapters (codelldb,
+-- debugpy, js-debug-adapter) are pulled in automatically by mason-nvim-dap.
+
 local pack_ok, pack_err = pcall(vim.pack.add, {
   -- Deps (loaded first by other plugins)
   { src = 'https://github.com/nvim-lua/plenary.nvim',         name = 'plenary' },
@@ -85,6 +88,30 @@ local pack_ok, pack_err = pcall(vim.pack.add, {
   { src = 'https://github.com/akinsho/toggleterm.nvim',    name = 'toggleterm' },
   { src = 'https://github.com/stevearc/oil.nvim',          name = 'oil' },
   { src = 'https://github.com/folke/trouble.nvim',         name = 'trouble' },
+
+  -- Explorer (VSCode-style Explorer sidebar)
+  { src = 'https://github.com/nvim-neo-tree/neo-tree.nvim', name = 'neo-tree', version = 'v3.x' },
+
+  -- Breadcrumbs
+  { src = 'https://github.com/SmiteshP/nvim-navic', name = 'nvim-navic' },
+
+  -- AI chat (Claude Code IDE protocol — uses the `claude` CLI's existing login)
+  { src = 'https://github.com/folke/snacks.nvim',       name = 'snacks' },
+  { src = 'https://github.com/coder/claudecode.nvim',   name = 'claudecode' },
+
+  -- Debugger (VSCode-style Run & Debug panel)
+  { src = 'https://github.com/mfussenegger/nvim-dap',              name = 'nvim-dap' },
+  { src = 'https://github.com/nvim-neotest/nvim-nio',              name = 'nvim-nio' },
+  { src = 'https://github.com/rcarriga/nvim-dap-ui',               name = 'nvim-dap-ui' },
+  { src = 'https://github.com/theHamsta/nvim-dap-virtual-text',    name = 'nvim-dap-virtual-text' },
+  { src = 'https://github.com/jay-babu/mason-nvim-dap.nvim',       name = 'mason-nvim-dap' },
+
+  -- Test explorer (VSCode-style Testing panel)
+  { src = 'https://github.com/nvim-neotest/neotest',          name = 'neotest' },
+  { src = 'https://github.com/nvim-neotest/neotest-python',   name = 'neotest-python' },
+  { src = 'https://github.com/nvim-neotest/neotest-plenary',  name = 'neotest-plenary' },
+  { src = 'https://github.com/rouge8/neotest-rust',           name = 'neotest-rust' },
+  { src = 'https://github.com/marilari88/neotest-jest',       name = 'neotest-jest' },
 })
 
 if not pack_ok then
@@ -107,3 +134,7 @@ require('plugins.lsp')
 require('plugins.telescope')
 require('plugins.git')
 require('plugins.tools')
+require('plugins.explorer')
+require('plugins.ai')
+require('plugins.debug')
+require('plugins.test')

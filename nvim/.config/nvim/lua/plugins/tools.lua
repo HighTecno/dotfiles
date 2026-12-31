@@ -17,14 +17,17 @@ setup('which-key', function(wk)
     },
     win = { border = 'rounded' },
     spec = {
+      { '<leader>a',     group = 'ai (claude)',      icon = '' },
       { '<leader>b',     group = 'buffers',          icon = '󰈔' },
       { '<leader>c',     group = 'code',             icon = '' },
+      { '<leader>d',     group = 'debug',            icon = '' },
       { '<leader>f',     group = 'find / files',     icon = '' },
       { '<leader>g',     group = 'git',              icon = '' },
       { '<leader>h',     group = 'hunks',            icon = '' },
       { '<leader>l',     group = 'lsp / lint',       icon = '' },
       { '<leader>s',     group = 'search',           icon = '' },
       { '<leader>t',     group = 'terminal',         icon = '' },
+      { '<leader>T',     group = 'test',             icon = '' },
       { '<leader>u',     group = 'ui',               icon = '󰙵' },
       { '<leader>w',     group = 'windows',          icon = '󱂬' },
       { '<leader>x',     group = 'diagnostics',      icon = '' },
@@ -111,7 +114,6 @@ setup('oil', function(oil)
   })
 
   vim.keymap.set('n', '-',          '<cmd>Oil<CR>',              { desc = 'Open parent dir (oil)' })
-  vim.keymap.set('n', '<leader>e',  '<cmd>Oil<CR>',              { desc = 'File explorer' })
   vim.keymap.set('n', '<leader>E',  function()
     require('oil').toggle_float()
   end, { desc = 'File explorer (float)' })

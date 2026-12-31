@@ -53,6 +53,14 @@ end)
 -- ─── Lualine ──────────────────────────────────────────────────────────────────
 setup('lualine', function(l)
   local noice_ok, noice = pcall(require, 'noice')
+  local navic_ok, navic = pcall(require, 'nvim-navic')
+
+  local winbar_excluded = {
+    'neo-tree', 'oil', 'toggleterm', 'alpha', 'dashboard',
+    'trouble', 'help', 'noice', 'dap-repl', 'dapui_scopes',
+    'dapui_breakpoints', 'dapui_stacks', 'dapui_watches', 'dapui_console',
+    'neotest-summary', 'neotest-output', 'neotest-output-panel', '',
+  }
 
   l.setup({
     options = {
@@ -65,7 +73,10 @@ setup('lualine', function(l)
         inactive = { a = { fg = '#5d6676', bg = '#1a1d24'               }, b = { fg = '#5d6676', bg = '#1a1d24' }, c = { fg = '#5d6676', bg = '#1a1d24' } },
       },
       globalstatus = true,
-      disabled_filetypes = { statusline = { 'dashboard', 'alpha' } },
+      disabled_filetypes = {
+        statusline = { 'dashboard', 'alpha' },
+        winbar = winbar_excluded,
+      },
       component_separators = { left = '', right = '' },
       section_separators   = { left = '', right = '' },
     },
@@ -93,7 +104,35 @@ setup('lualine', function(l)
       lualine_y = { 'progress' },
       lualine_z = { { 'location', fmt = function(s) return ' ' .. s end } },
     },
-    extensions = { 'oil', 'trouble', 'toggleterm', 'quickfix' },
+    -- Breadcrumbs (VSCode-style), fed by nvim-navic attached in plugins/lsp.lua
+    winbar = navic_ok and {
+      lualine_c = {
+        {
+          function() return navic.get_location() end,
+          cond = function() return navic.is_available() end,
+          color = { fg = '#8d97a8' },
+        },
+      },
+    } or nil,
+    inactive_winbar = navic_ok and {
+      lualine_c = {
+        {
+          function() return navic.get_location() end,
+          cond = function() return navic.is_available() end,
+        },
+      },
+    } or nil,
+    extensions = { 'oil', 'neo-tree', 'trouble', 'toggleterm', 'quickfix', 'nvim-dap-ui' },
+  })
+end)
+
+-- ─── nvim-navic (breadcrumb source) ────────────────────────────────────────────
+setup('nvim-navic', function(navic)
+  navic.setup({
+    highlight = true,
+    separator = '  ',
+    depth_limit = 6,
+    lazy_update_context = true,
   })
 end)
 
@@ -108,6 +147,7 @@ setup('bufferline', function(b)
         return ' ' .. (level:match('error') and ' ' or ' ') .. count
       end,
       offsets = {
+        { filetype = 'neo-tree', text = 'Explorer', text_align = 'left', separator = true },
         { filetype = 'oil', text = 'File Explorer', text_align = 'left', separator = true },
       },
       show_buffer_close_icons = true,

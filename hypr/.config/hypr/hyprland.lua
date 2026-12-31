@@ -1,15 +1,8 @@
 -- MONITORS
 
--- icc = "/path/to/profile.icm" can be added per monitor for color accuracy
-hl.monitor({
-	output = "desc:ASUSTek COMPUTER INC VG279QM S5LMQS057297",
-	mode = "1920x1080@239.76",
-	position = "0x0",
-	scale = 1,
-})
-hl.monitor({ output = "desc:Dell Inc. DELL P2719H 8D10MS2", mode = "1920x1080@60", position = "1920x0", scale = 1 })
-hl.monitor({ output = "desc:BOE 0x0964", mode = "1920x1200@60", position = "3840x0", scale = 1 })
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 }) -- fallback for any other monitor
+-- Static monitor rules live in dms/outputs.lua (editable from DMS Settings -> Displays).
+-- The dynamic workspace + lid logic below stays here.
+require("dms.outputs")
 
 -- WORKSPACES
 
@@ -126,29 +119,21 @@ end)
 
 syncInternal("config load")
 
--- PROGRAMS
-
-local terminal = "kitty"
-local fileManager = "thunar"
-local menu = "rofi -show drun"
-local mainMod = "SUPER"
-local browser = "zen-browser"
-local notesApp = "obsidian"
-
 -- AUTOSTART
 
+-- DMS is started by systemd (dms.service, wanted by hyprland-session.target),
+-- NOT from here. It replaces waybar, dunst, hyprpaper, hyprpolkitagent and cliphist.
 hl.on("hyprland.start", function()
-	hl.exec_cmd("waybar")
-	hl.exec_cmd("dunst")
-	hl.exec_cmd("hyprpaper")
-	hl.exec_cmd("hypridle")
+	hl.exec_cmd("hypridle") -- kept; its lock_cmd calls the DMS lock screen
 	hl.exec_cmd("nm-applet --indicator")
-	hl.exec_cmd("systemctl --user start hyprpolkitagent")
-	hl.exec_cmd("wl-paste --type text  --watch cliphist store")
-	hl.exec_cmd("wl-paste --type image --watch cliphist store")
 end)
 
 -- LOOK & FEEL
+
+-- DMS theme fragments load first; everything set below overrides them.
+require("dms.colors")
+require("dms.layout")
+require("dms.cursor")
 
 hl.config({
 	general = {
@@ -207,33 +192,8 @@ hl.config({
 	},
 })
 
-hl.config({
-	animations = {
-		enabled = true,
-		workspace_wraparound = true,
-	},
-})
-hl.curve("easeOutExpo", { type = "bezier", points = { { 0.16, 1 }, { 0.3, 1 } } })
-hl.curve("easeOutBack", { type = "bezier", points = { { 0.34, 1.56 }, { 0.64, 1 } } })
-hl.curve("easeInOut", { type = "bezier", points = { { 0.85, 0 }, { 0.15, 1 } } })
-hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
-
--- Windows
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 5, bezier = "easeOutBack", style = "slide" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 4, bezier = "easeInOut", style = "slide" })
-hl.animation({ leaf = "windowsMove", enabled = true, speed = 4, bezier = "easeOutExpo" })
-
--- Borders
-hl.animation({ leaf = "border", enabled = true, speed = 8, bezier = "linear" })
-hl.animation({ leaf = "borderangle", enabled = true, speed = 100, bezier = "linear", style = "loop" }) -- animated gradient sweep
-
--- Fade
-hl.animation({ leaf = "fade", enabled = true, speed = 4, bezier = "easeInOut" })
-hl.animation({ leaf = "fadeDim", enabled = true, speed = 4, bezier = "easeInOut" })
-
--- Workspaces — satisfying slide with slight overshoot
-hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "easeOutBack", style = "slide" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 5, bezier = "easeOutExpo", style = "slidevert" })
+-- Animations: see animations.lua (speed synced to DMS Settings)
+require("animations")
 
 hl.config({
 	dwindle = {
@@ -259,9 +219,14 @@ hl.config({
 
 -- INPUT
 
+-- DMS regenerates dms/input.lua (touchpad only) and drops anything else,
+-- so my input settings live here, after it, and always win.
+-- The 3-finger workspace swipe gesture comes from dms/binds.lua.
+require("dms.input")
 hl.config({
 	input = {
 		kb_layout = "ch",
+		kb_variant = "de", -- Swiss German
 		follow_mouse = 1,
 		sensitivity = -0.3,
 
@@ -278,104 +243,23 @@ hl.config({
 		workspace_swipe_distance = 300, -- distance threshold
 	},
 })
-hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
 -- KEYBINDS
+--
+-- dms/binds.lua      DMS stock binds (DMS-owned, refreshed by `dms setup`)
+-- dms/binds-user.lua my overrides + extra binds; edit via DMS Settings -> Keybinds
+--                    or `dms keybinds set hyprland "<key>" "<action>" --desc "..."`
+-- Only binds that need a Lua function stay here (the DMS editor can't hold them).
+-- Note: in this Hyprland build a second hl.bind on a key ADDS a bind, so unbind first.
+require("dms.binds")
+require("dms.binds-user")
 
--- APPS
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd(notesApp)) -- was `$obsidian`, an undefined variable in the old config
-hl.bind("ALT + SPACE", hl.dsp.exec_cmd(menu))
-
--- --- SYSTEM ---
-hl.bind(mainMod .. " + C", hl.dsp.window.close())
-hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("hyprlock"))
-hl.bind(mainMod .. " + M", hl.dsp.exit())
-
--- --- WINDOW STATE ---
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
-hl.bind(mainMod .. " + V", hl.dsp.window.float())
-hl.bind(mainMod .. " + SHIFT + F", function()
+-- Float + center in one press (plain float toggle is Super+Shift+T)
+pcall(hl.unbind, "SUPER + SHIFT + V")
+hl.bind("SUPER + SHIFT + V", function()
 	hl.dispatch(hl.dsp.window.float())
 	hl.dispatch(hl.dsp.window.center())
-end)
-hl.bind(mainMod .. " + CTRL + T", hl.dsp.layout("togglesplit"))
-hl.bind(mainMod .. " + CTRL + R", hl.dsp.layout("rotatesplit")) -- rotate dwindle split
-
-hl.bind(mainMod .. " + G", hl.dsp.group.toggle())
-
--- --- FOCUS ---
-hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "l" }))
-hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "r" }))
-hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "u" }))
-hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "d" }))
-
--- --- MOVE WINDOWS ---
-hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({ direction = "l" }))
-hl.bind(mainMod .. " + SHIFT + L", hl.dsp.window.move({ direction = "r" }))
-hl.bind(mainMod .. " + SHIFT + K", hl.dsp.window.move({ direction = "u" }))
-hl.bind(mainMod .. " + SHIFT + J", hl.dsp.window.move({ direction = "d" }))
-
--- --- RESIZE ---
-hl.bind(mainMod .. " + CTRL + H", hl.dsp.window.resize({ x = -60, y = 0, relative = true }))
-hl.bind(mainMod .. " + CTRL + L", hl.dsp.window.resize({ x = 60, y = 0, relative = true }))
-hl.bind(mainMod .. " + CTRL + K", hl.dsp.window.resize({ x = 0, y = -60, relative = true }))
-hl.bind(mainMod .. " + CTRL + J", hl.dsp.window.resize({ x = 0, y = 60, relative = true }))
-
--- --- WORKSPACES ---
-hl.bind(mainMod .. " + 1", hl.dsp.focus({ workspace = 1 }))
-hl.bind(mainMod .. " + 2", hl.dsp.focus({ workspace = 2 }))
-hl.bind(mainMod .. " + 3", hl.dsp.focus({ workspace = 3 }))
-hl.bind(mainMod .. " + 4", hl.dsp.focus({ workspace = 4 }))
-hl.bind(mainMod .. " + 5", hl.dsp.focus({ workspace = 5 }))
-hl.bind(mainMod .. " + 6", hl.dsp.focus({ workspace = 6 }))
-hl.bind(mainMod .. " + 7", hl.dsp.focus({ workspace = 7 }))
-
-hl.bind(mainMod .. " + SHIFT + 1", hl.dsp.window.move({ workspace = 1 }))
-hl.bind(mainMod .. " + SHIFT + 2", hl.dsp.window.move({ workspace = 2 }))
-hl.bind(mainMod .. " + SHIFT + 3", hl.dsp.window.move({ workspace = 3 }))
-hl.bind(mainMod .. " + SHIFT + 4", hl.dsp.window.move({ workspace = 4 }))
-hl.bind(mainMod .. " + SHIFT + 5", hl.dsp.window.move({ workspace = 5 }))
-
--- --- SCRATCHPAD ---
-hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
-
--- --- CLIPBOARD ---
-hl.bind(
-	mainMod .. " + SHIFT + V",
-	hl.dsp.exec_cmd('cliphist list | rofi -dmenu -p "Clipboard" | cliphist decode | wl-copy')
-)
-
--- --- SCREENSHOTS ---
-hl.bind("Print", hl.dsp.exec_cmd("grimblast copysave active ~/Pictures/$(date +%Y-%m-%d_%H-%M-%S).png"))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("grimblast copysave area ~/Pictures/$(date +%Y-%m-%d_%H-%M-%S).png"))
-
--- --- DICTATING ---
-hl.bind("SUPER + ALT + V", hl.dsp.exec_cmd("~/.local/bin/dictation-toggle"))
-
--- --- AUDIO ---
-hl.bind(
-	"XF86AudioRaiseVolume",
-	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	"XF86AudioLowerVolume",
-	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	"XF86AudioMute",
-	hl.dsp.exec_cmd("wpctl set-mute   @DEFAULT_AUDIO_SINK@ toggle"),
-	{ locked = true, repeating = true }
-)
-
--- --- BRIGHTNESS ---
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 5%+"))
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"))
+end, { description = "Float + center window" })
 
 -- WINDOW RULES
 
@@ -426,8 +310,8 @@ hl.window_rule({
 	move = { "monitor_w-500", "monitor_h-290" },
 })
 
--- Notifications (dunst) — no shadow, no blur
-hl.window_rule({ match = { class = "^(dunst)$" }, no_shadow = true, no_blur = true })
+-- DMS window-rules editor (Super+Shift+W)
+require("dms.windowrules")
 
 hl.env("LANG", "en_GB.UTF-8")
 hl.env("LC_ALL", "en_GB.UTF-8")

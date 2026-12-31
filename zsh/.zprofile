@@ -40,3 +40,5 @@ export SDL_VIDEODRIVER=wayland
 if [[ -z $DISPLAY && $(tty) = /dev/tty1 ]]; then
   exec start-hyprland
 fi
+
+export PATH="$HOME/.elan/bin:$PATH"

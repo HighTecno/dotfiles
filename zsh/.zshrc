@@ -113,3 +113,4 @@ alias pleasework='sudo'
 alias sudo='sudo '
 
 fastfetch
+alias rack='~/Applications/Rack2Free/Rack'
