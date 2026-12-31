@@ -37,8 +37,16 @@ export SDL_VIDEODRIVER=wayland
 # Start graphical session (only if needed)
 # ------------------------------------------------------------
 
-if [[ -z $DISPLAY && $(tty) = /dev/tty1 ]]; then
-  exec start-hyprland
-fi
-
 export PATH="$HOME/.elan/bin:$PATH"
+
+# Keep this last: exec replaces the shell, so nothing below it would run.
+if [[ -z $DISPLAY && -z $WAYLAND_DISPLAY && $(tty) = /dev/tty1 ]]; then
+  print "1) niri (default)  2) Hyprland  3) shell"
+  read -k1 "c?> "; print
+  case $c in
+    2) exec start-hyprland ;;
+    3) ;;
+    # -l: we are already a login shell, so niri-session must not start another
+    *) exec niri-session -l ;;
+  esac
+fi
